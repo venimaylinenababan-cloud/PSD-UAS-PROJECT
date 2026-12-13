@@ -3,9 +3,9 @@
 Proyek UAS **Digital Signal Processing (DSP)**, Program Studi S1 Sains Data, FMIPA, Universitas Negeri Surabaya, Tahun Akademik 2026/2027.
 Topik: **4. Digital-to-Analog Conversion (DAC) dan Analog-to-Digital Conversion (ADC)**. Sinyal EKG nyata dipakai sebagai data uji.
 
-- Kelompok: `[isi nomor kelompok]`
-- Anggota: `[isi nama anggota]`
-- Video penjelasan: `[isi tautan YouTube]`
+- Kelompok: 1
+- Anggota: Veni Mayline Nababan (25031554197), Tabrizzi Aqlia (25031554008), Citra Fanysa (25031554015)
+- Video penjelasan: https://youtu.be/D6G_Uudcf_0?si=-7jgOfUOmJ-_h-Zp
 
 ## 1. Ringkasan
 Proyek ini membandingkan dua cara ADC pada sinyal EKG, lalu tiga cara DAC (rekonstruksi):
@@ -141,4 +141,4 @@ Sitasi dataset mengikuti halaman resmi PhysioNet saat repositori ini disusun. Pe
 
 ## 12. Lisensi dan atribusi
 - Dataset: Open Data Commons Attribution License v1.0, hak cipta dataset ada pada pembuatnya.
-- Kode: `[isi lisensi yang dipilih kelompok]`
+- Kode: tidak menggunakan lisensi terbuka. Seluruh hak cipta dipegang oleh penulis.
