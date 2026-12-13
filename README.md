@@ -3,9 +3,9 @@
 Proyek UAS **Digital Signal Processing (DSP)**, Program Studi S1 Sains Data, FMIPA, Universitas Negeri Surabaya, Tahun Akademik 2026/2027.
 Topik: **4. Digital-to-Analog Conversion (DAC) dan Analog-to-Digital Conversion (ADC)**, dengan studi kasus sinyal biomedis nyata (topik 8).
 
-- Kelompok: `[isi nomor kelompok]`
-- Anggota: `[isi nama anggota]`
-- Video penjelasan: `[isi tautan YouTube]`
+- Kelompok: 1
+- Anggota: Veni Mayline Nababan (25031554197), Tabrizzi Aqlia (25031554008), Citra Fanysa (25031554015)
+- Video penjelasan: https://youtu.be/D6G_Uudcf_0?si=-7jgOfUOmJ-_h-Zp 
 
 ## 1. Ringkasan
 Proyek ini membandingkan dua cara mengubah sinyal EKG menjadi data digital:
@@ -144,17 +144,3 @@ Cara membaca: `CR_bits` di bawah 1 berarti skema memakai bit lebih banyak dari d
 
 ## 11. Catatan saat menjalankan
 Saat program berjalan, `wfdb` dapat mencetak `RuntimeWarning: divide by zero` dari detektornya. Pesan ini muncul pada pemrosesan sinyal rekonstruksi tertentu dan tidak menghentikan program. Bila detektor gagal pada suatu sinyal, program mencatat skor 0 untuk kombinasi itu.
-
-## 12. Referensi
-Dataset:
-- Moody, G. B., & Mark, R. G. (2001). The impact of the MIT-BIH Arrhythmia Database. *IEEE Engineering in Medicine and Biology Magazine*, 20(3), 45-50. https://doi.org/10.1109/51.932724
-- Moody, G., & Mark, R. (2005). *MIT-BIH Arrhythmia Database* (version 1.0.0). PhysioNet. https://doi.org/10.13026/C2F305
-- Pollard, T. J., dkk. (2026). PhysioNet as a global platform for biomedical research. *Nature Health*, 1(8), 792-795. https://doi.org/10.1038/s44360-026-00096-z
-
-Rujukan sitasi di atas mengikuti halaman resmi dataset pada saat repositori ini disusun. Periksa kembali halaman PhysioNet bila ada pembaruan.
-
-Daftar pustaka ilmiah yang menjadi landasan proyek ada di laporan akhir.
-
-## 13. Lisensi dan atribusi
-- Dataset: Open Data Commons Attribution License v1.0, hak cipta dataset ada pada pembuatnya (lihat referensi).
-- Kode: `[isi lisensi yang dipilih kelompok]`
