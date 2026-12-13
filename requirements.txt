@@ -1,7 +1,8 @@
-# Library yang dibutuhkan ekg_adc_comparison.py
-# Diuji dengan: Python 3.12.3, numpy 2.5.4, scipy 1.18.1, matplotlib 3.11.2, wfdb 5.12.0
+# Library untuk ekg_adc_dac.py
 # Pasang dengan: python -m pip install -r requirements.txt
+# Diuji dengan: Python 3.12.3, numpy 2.5.4, pandas 3.0.6, scipy 1.18.1, matplotlib 3.11.2, wfdb 5.12.0
 numpy
+pandas
 scipy
 matplotlib
 wfdb

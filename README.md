@@ -1,41 +1,42 @@
-# Perbandingan ADC Level-Crossing dan Uniform Sampling pada Sinyal EKG
+# Analisis Komparatif Metode ADC Level-Crossing dan Uniform Sampling pada Sinyal Elektrokardiogram (EKG) Berdasarkan Kualitas Rekonstruksi dan Efisiensi Kompresi Data
 
 Proyek UAS **Digital Signal Processing (DSP)**, Program Studi S1 Sains Data, FMIPA, Universitas Negeri Surabaya, Tahun Akademik 2026/2027.
-Topik: **4. Digital-to-Analog Conversion (DAC) dan Analog-to-Digital Conversion (ADC)**, dengan studi kasus sinyal biomedis nyata (topik 8).
+Topik: **4. Digital-to-Analog Conversion (DAC) dan Analog-to-Digital Conversion (ADC)**. Sinyal EKG nyata dipakai sebagai data uji.
 
 - Kelompok: `[isi nomor kelompok]`
 - Anggota: `[isi nama anggota]`
 - Video penjelasan: `[isi tautan YouTube]`
 
 ## 1. Ringkasan
-Proyek ini membandingkan dua cara mengubah sinyal EKG menjadi data digital:
+Proyek ini membandingkan dua cara ADC pada sinyal EKG, lalu tiga cara DAC (rekonstruksi):
 
-1. **Uniform sampling**, yaitu mengambil sampel dengan jarak waktu tetap.
-2. **Level-crossing (LC) sampling** atau event-driven, yaitu mengambil sampel hanya ketika sinyal melewati level tegangan tertentu.
+| Tahap | Pilihan yang dibandingkan |
+|---|---|
+| ADC | **Level-Crossing (LC)**: sampel diambil hanya saat sinyal melewati level tegangan (lebar level = `delta`). **Uniform**: sampel diambil dengan jarak waktu tetap, dengan **total bit disamakan** dengan LC |
+| DAC | **ZOH** (tahan nilai), **Linear** (garis lurus, setara FOH), **PCHIP** (kurva halus) |
 
-Titik sampel dari kedua cara disambung kembali (rekonstruksi atau DAC) dengan tiga metode, lalu hasilnya diukur dari tiga sisi: **seberapa hemat datanya**, **seberapa mirip dengan sinyal asli**, dan **apakah puncak R (detak jantung) masih terdeteksi**.
+Hasilnya dinilai dari jumlah titik (`N`), rasio kompresi berbasis bit (`CR_bits`, LC memperhitungkan timestamp), serta galat rekonstruksi (RMSE, PRD1, SNR) terhadap sinyal asli 360 Hz.
 
 ## 2. Rumusan masalah
-1. Berapa penghematan data level-crossing dibanding sampling seragam, baik berdasarkan jumlah sampel maupun jumlah bit (termasuk timestamp)?
-2. Seberapa mirip sinyal hasil rekonstruksi dengan sinyal asli (PRD, SNR, RMSE) pada tiap skema dan metode rekonstruksi?
-3. Apakah puncak R masih terdeteksi dengan baik setelah rekonstruksi (sensitivitas, positive predictivity, F1)?
-4. Pada kondisi apa level-crossing tidak lagi menguntungkan?
+1. Seberapa efisien kompresi data LC dibanding Uniform pada total bit yang sama?
+2. Seberapa baik kualitas rekonstruksi (PRD1, RMSE, SNR) tiap skema ADC?
+3. Metode rekonstruksi mana (ZOH, Linear, PCHIP) yang menghasilkan galat terkecil?
 
 Jawaban dan pembahasan lengkap ada di laporan.
 
-## 3. Struktur repositori
+## 3. Isi repositori
 ```
 .
-├── ekg_adc_comparison.py     # program utama (satu file)
-├── requirements.txt          # daftar library
+├── ekg_adc_dac.py            # program utama (satu file)
+├── requirements.txt
 ├── README.md
 ├── dataset/                  # 6 rekaman MIT-BIH (.hea, .dat, .atr)
 ├── results/
-│   └── results.csv           # semua hasil percobaan (432 baris)
+│   ├── results.csv           # semua hasil, satu baris per rekaman x delta x skema x metode (288 baris)
+│   └── ringkasan.txt         # Tabel A (ADC) dan Tabel B (DAC) beserta catatan
 └── figures/
-    ├── tradeoff_prd_f1.png       # PRD1 dan F1 terhadap compression ratio (rata-rata)
-    ├── metode_rekonstruksi.png   # perbandingan ZOH, linear, PCHIP
-    └── per_rekaman.png           # hasil tiap rekaman
+    ├── 1_tradeoff.png             # 4 panel: PRD1, RMSE, SNR, waktu rekonstruksi terhadap CR
+    └── 2_metode_rekonstruksi.png  # sinyal asli, sampel, dan hasil ZOH, Linear, PCHIP
 ```
 
 ## 4. Dataset
@@ -44,17 +45,16 @@ Sumber: **MIT-BIH Arrhythmia Database** (PhysioNet), https://physionet.org/conte
 | Hal | Isi |
 |---|---|
 | Rekaman yang dipakai | 100, 101, 116, 118, 119, 200 |
-| Berkas per rekaman | `.hea` (header), `.dat` (sinyal), `.atr` (anotasi detak oleh ahli) |
+| Berkas per rekaman | `.hea` (header), `.dat` (sinyal), `.atr` (anotasi) |
 | Frekuensi sampling | 360 Hz |
 | Resolusi | 11 bit |
-| Panjang rekaman | 650.000 sampel (sekitar 30 menit) |
-| Kanal yang dipakai | MLII (kanal pertama) |
-| Potongan yang dipakai | 60 detik pertama tiap rekaman |
+| Kanal yang dipakai | MLII |
+| Potongan yang dipakai | 60 detik pertama tiap rekaman (21.600 sampel) |
 
-Catatan penggunaan:
-- Hanya 6 dari 48 rekaman yang dipakai. Hasil tidak boleh digeneralisasi ke semua pasien atau dianggap mewakili prevalensi aritmia.
-- Anotasi ahli dipakai sebagai acuan untuk menilai deteksi puncak R.
-- Dataset dilisensikan **Open Data Commons Attribution License v1.0**. Berkas disertakan di repositori dengan atribusi kepada pembuatnya (lihat bagian Referensi).
+Catatan:
+- Hanya 6 dari 48 rekaman yang dipakai, jadi hasil tidak boleh digeneralisasi ke semua pasien.
+- Berkas `.atr` disertakan sebagai bagian dataset resmi, tetapi **tidak dipakai** oleh program ini (tidak ada deteksi detak).
+- Dataset dilisensikan **Open Data Commons Attribution License v1.0** dan disertakan di repositori dengan atribusi kepada pembuatnya (lihat Referensi).
 
 ## 5. Instalasi
 Dibutuhkan Python 3. Dari folder repositori:
@@ -63,98 +63,82 @@ Dibutuhkan Python 3. Dari folder repositori:
 python -m pip install -r requirements.txt
 ```
 
-Library yang dipakai: `numpy`, `scipy`, `matplotlib`, `wfdb`.
+Library: `numpy`, `pandas`, `scipy`, `matplotlib`, `wfdb` (`wfdb` hanya dipakai untuk membaca data).
 
 ## 6. Cara menjalankan
 Dari folder repositori (yang berisi folder `dataset`):
 
 ```
-python ekg_adc_comparison.py
+python ekg_adc_dac.py
 ```
 
-Program memproses keenam rekaman, lalu menyimpan `results/results.csv` dan tiga gambar di `figures/`. Ringkasan rata-rata juga dicetak di terminal.
+Program memproses keenam rekaman (sekitar 6 detik pada lingkungan pengujian), mencetak ringkasan di terminal, lalu menyimpan `results/` dan `figures/`. Hasil lama akan **tertimpa**, jadi salin dulu bila ingin disimpan.
 
-Opsi tambahan:
+Pengaturan ada di bagian **PENGATURAN** pada awal file (tidak ada opsi terminal):
 
-| Opsi | Fungsi | Bawaan |
+| Pengaturan | Fungsi | Nilai sekarang |
 |---|---|---|
-| `--records 100 119` | Memilih rekaman tertentu | semua 6 rekaman |
-| `--deltas 0.1 0.3` | Memilih lebar level LC (mV) | 0.02 sampai 1.2 (8 nilai) |
-| `--dur 60` | Durasi potongan tiap rekaman (detik) | 60 |
-| `--ts-bits 12` | Asumsi jumlah bit untuk timestamp tiap titik LC | 12 |
-| `--antialias` | Uniform sampling difilter lowpass dulu | mati |
-| `--data-dir PATH` | Lokasi folder dataset | `./dataset` |
-| `--out PATH` | Lokasi folder keluaran | folder skrip |
-
-Contoh analisis sensitivitas timestamp (simpan hasil tiap run ke folder berbeda):
-
-```
-python ekg_adc_comparison.py --ts-bits 8 --out hasil_ts8
-python ekg_adc_comparison.py --ts-bits 16 --out hasil_ts16
-python ekg_adc_comparison.py --antialias --out hasil_aa
-```
+| `RECORDS` | Rekaman yang diproses | 100, 101, 116, 118, 119, 200 |
+| `DELTAS` | Lebar level LC (mV) | 0.02, 0.04, 0.08, 0.15, 0.30, 0.50, 0.80, 1.20 |
+| `DURASI` | Detik pertama yang dipakai | 60 |
+| `AMP_BITS` | Bit per sampel amplitudo | 11 |
+| `TS_BITS` | Asumsi bit timestamp tiap titik LC | 12 |
+| `METODE` | Metode rekonstruksi | zoh, linear, pchip |
+| `REKAMAN_CONTOH`, `MULAI_CONTOH`, `DURASI_CONTOH` | Potongan sinyal untuk gambar 2 | 100, detik ke-10, 2,5 detik |
 
 ## 7. Cara kerja singkat
 | Bagian di kode | Fungsi |
 |---|---|
-| `load_record` | Membaca sinyal dan anotasi dengan `wfdb` |
-| `level_crossing_adc` | ADC level-crossing: level di kelipatan `delta`, sampel dicatat saat sinyal melewati level, waktu lintas diperkirakan dengan interpolasi linear |
-| `uniform_adc` | ADC uniform: mengambil tiap M sampel, dengan opsi filter anti-aliasing |
-| `reconstruct` | DAC: ZOH (tahan nilai), linear, dan PCHIP |
-| `metrics` | RMSE, PRD1 (rata-rata sinyal dibuang), SNR |
-| `qrs_scores` | Deteksi puncak R dengan `wfdb.processing.xqrs_detect`, dicocokkan dengan anotasi (toleransi 150 ms), lalu dihitung Se, PPV, F1 |
-| `run_one` | Menjalankan semua kombinasi untuk satu rekaman |
+| `baca_data` | Membaca 60 detik pertama sinyal kanal MLII |
+| `adc_level_crossing` | ADC LC: level di kelipatan `delta`, titik dicatat saat sinyal melewati level, waktu lintas diperkirakan dengan interpolasi linear |
+| `adc_uniform` | ADC uniform: mengambil tiap M sampel sampai jumlahnya mendekati target |
+| `rekonstruksi` | DAC: ZOH, Linear, PCHIP |
+| `ukur_galat` | RMSE (mV), PRD1 (%, rata-rata sinyal dibuang), SNR (dB) |
+| `rekonstruksi_berwaktu` | Rekonstruksi sekaligus mengukur waktunya |
+| `jalankan_percobaan` | Menjalankan semua kombinasi |
+| `gambar_tradeoff`, `gambar_metode` | Membuat dua gambar |
+| `buat_ringkasan` | Menyusun Tabel A, Tabel B, dan catatan |
 
-Tiga skema dibandingkan pada setiap nilai `delta`:
-- **LC**
-- **Uniform (sampel sama)**: jumlah titik disamakan dengan LC
-- **Uniform (bit sama)**: total bit disamakan dengan LC, termasuk biaya timestamp
-
-Biaya bit LC dihitung `jumlah titik x (11 + ts_bits)`, sedangkan uniform `jumlah titik x 11`.
+Cara menghitung bit: LC = `jumlah titik x (AMP_BITS + TS_BITS)`, Uniform = `jumlah titik x AMP_BITS`. Jumlah titik Uniform diatur agar total bitnya mendekati LC (dengan pembulatan ke interval M bilangan bulat).
 
 ## 8. Keluaran
-`results/results.csv` berisi satu baris untuk setiap kombinasi rekaman, delta, skema, dan metode.
+`results/results.csv` berisi kolom:
 
 | Kolom | Arti |
 |---|---|
 | `record`, `delta_mV`, `scheme`, `method` | Identitas percobaan |
 | `N` | Jumlah titik yang disimpan |
-| `fs_eff_Hz` | Frekuensi sampling efektif (kosong untuk LC) |
-| `CR_sample` | Rasio kompresi berdasarkan jumlah sampel |
-| `CR_bits` | Rasio kompresi berdasarkan jumlah bit |
-| `RMSE_mV`, `PRD1`, `SNR_dB` | Kemiripan sinyal rekonstruksi dengan sinyal asli |
-| `Se`, `PPV`, `F1` | Kualitas deteksi puncak R (persen) |
+| `CR_bits` | Rasio kompresi berbasis bit (makin besar makin hemat) |
+| `RMSE_mV`, `PRD1` | Galat rekonstruksi (makin kecil makin baik) |
+| `SNR_dB` | Rasio sinyal terhadap galat (makin besar makin baik). Kosong bila galat praktis nol |
+| `waktu_rek_ms` | Lama rekonstruksi (milidetik). **Bergantung pada komputer** |
 
-Cara membaca: `CR_bits` di bawah 1 berarti skema memakai bit lebih banyak dari data asli. `PRD1` di atas 100 persen berarti rekonstruksi sudah lebih buruk daripada garis datar. `SNR_dB` yang sangat besar pada kondisi tanpa error tidak bermakna, jadi gunakan `PRD1` untuk perbandingan.
+Cara membaca: `CR_bits` di bawah 1 berarti skema memakai bit lebih banyak dari data asli. `PRD1` di atas 100 persen berarti rekonstruksi sudah lebih buruk daripada garis datar.
+
+`results/ringkasan.txt` memuat **Tabel A** (N, CR_bits, PRD1 per delta untuk LC dan Uniform, rekonstruksi PCHIP) dan **Tabel B** (PRD1 per metode rekonstruksi pada delta tengah).
 
 ## 9. Reproduksibilitas
-- Program dijalankan ulang dari berkas yang ada di repositori ini pada lingkungan: Python 3.12.3, numpy 2.5.4, scipy 1.18.1, matplotlib 3.11.2, wfdb 5.12.0. Waktu proses sekitar 5 detik.
-- Hasil `results.csv` dari lingkungan tersebut **sama persis** (selisih maksimum 0 pada semua kolom numerik) dengan hasil yang dijalankan di komputer anggota kelompok.
-- Tidak ada bilangan acak di dalam program, jadi hasilnya deterministik untuk data dan parameter yang sama.
-- Hasil di komputer lain bisa sedikit berbeda bila versi `wfdb` berbeda, karena deteksi puncak R bergantung pada implementasi library.
+- Program dijalankan ulang dari berkas di repositori ini dengan Python 3.12.3, numpy 2.5.4, pandas 3.0.6, scipy 1.18.1, matplotlib 3.11.2, dan wfdb 5.12.0. Kolom `N`, `CR_bits`, `RMSE_mV`, `PRD1`, dan `SNR_dB` di `results.csv` **sama persis** dengan berkas di folder `results/`, begitu pula isi tabel di `ringkasan.txt`.
+- Kolom `waktu_rek_ms` bisa berbeda pada tiap komputer dan tiap pengulangan.
+- Tidak ada bilangan acak dalam program.
 
 ## 10. Asumsi dan keterbatasan
-- Ini **simulasi digital** pada data yang sudah terdigitalisasi (360 Hz, 11 bit), bukan rangkaian ADC analog sungguhan. Waktu lintas level LC adalah estimasi dari interpolasi linear.
-- Jumlah bit timestamp (`--ts-bits`, bawaan 12) adalah **asumsi**. Nilainya memengaruhi `CR_bits`, jadi perlu dilihat sensitivitasnya.
-- Hanya 6 rekaman dan 60 detik pertama tiap rekaman.
-- Deteksi puncak R memakai satu detektor standar (`xqrs_detect`). Detektor lain bisa memberi nilai F1 berbeda.
-- Level LC berada di kelipatan `delta`, sehingga jumlah titik bisa bergantung pada posisi sinyal terhadap level.
-- Pilihan nilai `delta` terbatas pada 8 titik, jadi batas "aman" hanya terbaca secara kasar.
-- Uniform sampling secara bawaan tidak memakai filter anti-aliasing. Gunakan `--antialias` untuk versi berfilter.
+- Ini **simulasi digital** pada data yang sudah terdigitalisasi (360 Hz, 11 bit), bukan rangkaian ADC analog. Waktu lintas level LC adalah estimasi dari interpolasi linear.
+- Jumlah bit timestamp (`TS_BITS = 12`) adalah **asumsi**. Nilainya memengaruhi `CR_bits` LC.
+- Hanya 6 rekaman dan 60 detik pertama tiap rekaman. Hasil di gambar adalah rata-rata 6 rekaman, yang bisa menyembunyikan perbedaan antar rekaman.
+- Uniform sampling tidak memakai filter anti-aliasing (sampel diambil langsung).
+- Level LC berada di kelipatan absolut `delta`, jadi jumlah titik dapat dipengaruhi posisi garis dasar sinyal terhadap level.
+- Rentang `delta` terbatas pada 8 nilai, dan gambar 2 memakai satu nilai delta tengah pada satu rekaman.
+- Waktu rekonstruksi hanya indikasi kasar.
+- Program tidak menguji deteksi detak jantung, sehingga tidak ada klaim tentang kelayakan klinis.
 
-## 11. Catatan saat menjalankan
-Saat program berjalan, `wfdb` dapat mencetak `RuntimeWarning: divide by zero` dari detektornya. Pesan ini muncul pada pemrosesan sinyal rekonstruksi tertentu dan tidak menghentikan program. Bila detektor gagal pada suatu sinyal, program mencatat skor 0 untuk kombinasi itu.
-
-## 12. Referensi
-Dataset:
+## 11. Referensi
 - Moody, G. B., & Mark, R. G. (2001). The impact of the MIT-BIH Arrhythmia Database. *IEEE Engineering in Medicine and Biology Magazine*, 20(3), 45-50. https://doi.org/10.1109/51.932724
 - Moody, G., & Mark, R. (2005). *MIT-BIH Arrhythmia Database* (version 1.0.0). PhysioNet. https://doi.org/10.13026/C2F305
 - Pollard, T. J., dkk. (2026). PhysioNet as a global platform for biomedical research. *Nature Health*, 1(8), 792-795. https://doi.org/10.1038/s44360-026-00096-z
 
-Rujukan sitasi di atas mengikuti halaman resmi dataset pada saat repositori ini disusun. Periksa kembali halaman PhysioNet bila ada pembaruan.
+Sitasi dataset mengikuti halaman resmi PhysioNet saat repositori ini disusun. Periksa kembali halaman tersebut bila ada pembaruan. Daftar pustaka ilmiah lain ada di laporan akhir.
 
-Daftar pustaka ilmiah yang menjadi landasan proyek ada di laporan akhir.
-
-## 13. Lisensi dan atribusi
-- Dataset: Open Data Commons Attribution License v1.0, hak cipta dataset ada pada pembuatnya (lihat referensi).
+## 12. Lisensi dan atribusi
+- Dataset: Open Data Commons Attribution License v1.0, hak cipta dataset ada pada pembuatnya.
 - Kode: `[isi lisensi yang dipilih kelompok]`
